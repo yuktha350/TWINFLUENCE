@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VTU Result Refresh 😂</title>
+<style>
+:root{--ink:#282044;--purple:#7544d8;--pink:#ff6b9d;--yellow:#ffd45e;--green:#65df9a}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:24px 14px;font-family:"Trebuchet MS",Arial,sans-serif;color:var(--ink);text-align:center;background:linear-gradient(135deg,#ffe2ef,#dce9ff 48%,#fff0c9);overflow-x:hidden}
+.wrap{max-width:850px;margin:18px auto;background:#fff;border:4px solid var(--ink);border-radius:30px;padding:26px 24px;box-shadow:9px 9px 0 var(--ink);position:relative}
+h1{font-size:clamp(28px,5vw,44px);color:var(--purple);margin:8px 0}
+h2{margin:8px 0}.muted{color:#716b80}.mascot{font-size:76px;line-height:1.2;filter:drop-shadow(3px 4px 0 #eadfff)}
+.pill{display:inline-block;background:#eee7ff;padding:9px 15px;border-radius:30px;font-weight:bold;margin:5px}
+button{border:3px solid var(--ink);border-radius:15px;padding:13px 20px;font-weight:900;font-size:16px;cursor:pointer;background:var(--yellow);color:var(--ink);box-shadow:4px 4px 0 var(--ink);margin:7px;transition:transform .12s}
+button:hover{transform:translateY(-2px)}button:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+button.purple{background:#cbb5ff}button.pink{background:#ffb3cf}
+.hidden{display:none!important}
+.stats{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:18px 0}
+.stat{background:#eee7ff;border-radius:14px;padding:11px 17px;font-weight:bold}
+.track{height:78px;border:3px solid var(--ink);border-radius:16px;background:#f0edf5;position:relative;overflow:hidden;margin:24px 0}
+.zone{position:absolute;top:0;height:100%;background:linear-gradient(90deg,#72e9a2,#3ecb7b);border-left:2px dashed #168d4c;border-right:2px dashed #168d4c}
+.marker{position:absolute;top:0;height:100%;width:8px;background:#ff3867;box-shadow:0 0 10px #ff3867;z-index:2}
+.message{background:#fff0bb;border:2px dashed #e5b93e;padding:16px;border-radius:16px;font-weight:bold;margin:18px 0;min-height:58px}
+.server{display:flex;align-items:center;justify-content:center;gap:12px;background:#f4efff;border-radius:18px;padding:12px;margin:15px auto;max-width:560px}
+.server-face{font-size:42px}.server-text{text-align:left;font-weight:bold}
+#progressOuter{height:18px;background:#eee;border-radius:20px;overflow:hidden;margin:12px 0}
+#progress{height:100%;width:0;background:linear-gradient(90deg,#55d99a,#35b9dd);transition:width .2s}
+.pop{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:10;background:#282044;color:white;padding:13px 20px;border-radius:14px;box-shadow:0 5px 0 #ff6b9d;font-weight:bold;animation:popin .25s ease-out}
+@keyframes popin{from{opacity:0;transform:translate(-50%,-20px)}to{opacity:1;transform:translate(-50%,0)}}
+.shake{animation:shake .35s}@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.loading-box{background:#f3efff;border-radius:18px;padding:18px;margin:18px 0}
+.loading-big{font-size:40px;font-weight:900;color:var(--purple)}
+.result-number{font-size:clamp(55px,12vw,90px);font-weight:1000;color:#25a968;text-shadow:3px 3px #baf3d2}
+.confetti{font-size:30px;letter-spacing:8px;animation:bounce 1s infinite alternate}@keyframes bounce{to{transform:translateY(-8px)}}
+.small{font-size:12px;color:#8a8494}
+footer{margin-top:18px;color:#8a8494;font-size:12px}
+@media(max-width:520px){.wrap{padding:20px 13px}.server{align-items:flex-start}.server-text{text-align:left}}
+</style>
+</head>
+<body>
+<div id="toast" class="pop hidden"></div>
+
+<section class="wrap" id="home">
+ <div class="mascot">👹</div>
+ <span class="pill">THE UNOFFICIAL ENGINEERING WAITING ROOM</span>
+ <h1>VTU RESULT REFRESH</h1>
+ <h2>Loading your future… probably.</h2>
+ <p class="muted">A tiny game about the biggest student emotion: waiting for results.</p>
+ <div class="message">⚠️ Warning: This website contains 100% fictional results and 200% unnecessary drama.</div>
+ <button onclick="startGame()">START THE CHAOS 🚀</button>
+ <footer>Made for laughs • Not connected to VTU</footer>
+</section>
+
+<section class="wrap hidden" id="game">
+ <span class="pill">ROUND 1 • THE GREEN ZONE CHALLENGE</span>
+ <h1>🎯 HIT THE GREEN ZONE</h1>
+ <p class="muted">Freeze the green zones. Time your refresh. Try not to lose your sanity.</p>
+ <div class="server">
+  <div class="server-face" id="serverFace">😎</div>
+  <div class="server-text"><div id="serverTitle">VTU SERVER: Chill mode</div><div class="small" id="serverLine">I will show your result… maybe.</div></div>
+ </div>
+ <div class="stats">
+  <div class="stat">Hits: <span id="hits">0</span>/5</div>
+  <div class="stat">Attempts: <span id="attempts">0</span></div>
+  <div class="stat">Stress: <span id="stress">0</span>%</div>
+ </div>
+ <div class="track" id="track"><div id="zones"></div><div class="marker" id="marker"></div></div>
+ <p class="muted">Press and hold <b>SHIFT</b> (or click FREEZE) to stop the green zones. Click REFRESH when the red marker is inside green.</p>
+ <button class="purple" id="freezeButton" onclick="toggleFreeze()">❄ FREEZE ZONES</button>
+ <button onclick="refreshAttempt()">🔄 REFRESH!</button>
+ <div class="message" id="message">Server is watching your timing. 👀</div>
+ <div id="progressOuter"><div id="progress"></div></div>
+ <div class="pill" id="reaction">Student mood: 🙂 hopeful</div>
+ <p class="small" id="freezeStatus">Green zones are moving!</p>
+</section>
+
+<section class="wrap hidden" id="loading">
+ <div class="mascot">🖥️</div>
+ <h1>FETCHING YOUR RESULT…</h1>
+ <div class="loading-box">
+  <div class="loading-big" id="loadingNumber">0%</div>
+  <div id="loadingMessage">Connecting to the legendary server…</div>
+  <div id="progressOuter"><div id="loadingProgress" style="width:0%;height:100%;background:linear-gradient(90deg,#55d99a,#35b9dd)"></div></div>
+ </div>
+ <div class="message" id="loadingJoke">Please do not close this tab. The server is emotionally fragile.</div>
+</section>
+
+<section class="wrap hidden" id="result">
+ <div class="confetti">🎉 ✨ 🎊 ✨ 🎉</div>
+ <div class="mascot">🥳</div>
+ <h1>RESULT FOUND!</h1>
+ <p class="muted">The server has finally decided to cooperate.</p>
+ <div class="result-number">9.57</div>
+ <h2>CGPA UNLOCKED!</h2>
+ <div class="message" id="reveal">Your academic destiny is loading…</div>
+ <div class="server"><div class="server-face" id="finalFace">😇</div><div class="server-text" id="finalServer">SERVER: Congratulations, human.</div></div>
+ <button onclick="location.reload()">PLAY AGAIN 🔁</button>
+ <p class="small">This CGPA is a fictional joke, not an official VTU result. Check the official portal for real marks.</p>
+</section>
+
+<script>
+let hits=0,attempts=0,misses=0,frozen=false,running=false,position=0,direction=1,lastTime=0,zones=[],frameId,zoneTimer,toastTimer;
+const $=id=>document.getElementById(id);
+const track=$("track"),marker=$("marker");
+const jokes=[
+ "Your result is playing hide-and-seek. It is winning. 🙈",
+ "Server says: Please maintain distance. I am under pressure.",
+ "Refreshing harder will not increase your CGPA. Probably.",
+ "The server went for chai. Try again. ☕",
+ "Breaking news: Student spotted refreshing for the 47th time."
+];
+const reactions=["🙂 hopeful","😐 slightly worried","😬 nervous","😵 questioning life choices","😭 emotionally buffering","🤡 professionally refreshing"];
+function showToast(text){$("toast").textContent=text;$("toast").classList.remove("hidden");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.add("hidden"),1700)}
+function startGame(){$("home").classList.add("hidden");$("game").classList.remove("hidden");running=true;newZones();frameId=requestAnimationFrame(moveMarker);zoneTimer=setInterval(()=>{if(!frozen&&running)newZones()},900)}
+function newZones(){
+ const holder=$("zones");holder.innerHTML="";zones=[];const width=track.clientWidth;
+ for(let i=0;i<4;i++){let left=Math.random()*Math.max(10,width-65);let z=document.createElement("div");z.className="zone";z.style.left=left+"px";z.style.width="48px";holder.appendChild(z);zones.push({left,right:left+48})}
+}
+function moveMarker(time){
+ if(!running)return;let width=track.clientWidth-8,elapsed=lastTime?Math.min(time-lastTime,40):0;lastTime=time;
+ position+=direction*elapsed*.24;if(position>=width){position=width;direction=-1}if(position<=0){position=0;direction=1}
+ marker.style.left=position+"px";frameId=requestAnimationFrame(moveMarker)
+}
+function toggleFreeze(){if(!running)return;frozen=!frozen;$("freezeButton").textContent=frozen?"▶ RESUME ZONES":"❄ FREEZE ZONES";$("freezeStatus").textContent=frozen?"❄ ZONES FROZEN! Aim carefully!":"Green zones are moving!";showToast(frozen?"Zones frozen! Take your shot.":"Zones are moving again!")}
+document.addEventListener("keydown",e=>{if(e.key==="Shift"&&running&&!frozen){e.preventDefault();toggleFreeze()}});
+document.addEventListener("keyup",e=>{if(e.key==="Shift"&&running&&frozen)toggleFreeze()});
+function refreshAttempt(){
+ if(!running)return;attempts++;let hit=zones.some(z=>position>=z.left&&position<=z.right);
+ $("attempts").textContent=attempts;
+ if(hit){hits++;$("hits").textContent=hits;$("message").textContent="🎯 PERFECT HIT! Even the server is impressed.";$("progress").style.width=(hits/5*100)+"%";showToast("One step closer to your imaginary result!")}
+ else{misses++;$("message").textContent=jokes[Math.floor(Math.random()*jokes.length)];$("game").classList.remove("shake");void $("game").offsetWidth;$("game").classList.add("shake")}
+ $("stress").textContent=Math.min(attempts*12,100);let mood=Math.min(Math.floor(misses/1.5),reactions.length-1);$("reaction").textContent="Student mood: "+reactions[mood];
+ updateServer();
+ if(hits>=5)beginLoading();
+}
+function updateServer(){
+ let faces=["😎","😐","🙄","😡","🤬"];let titles=["Chill mode","Getting slower…","Stop clicking me!","SERVER IS ANGRY","I AM JUST A SERVER!!!"];
+ let lines=["I will show your result… maybe.","Please wait. I am thinking.","Refresh again and see what happens.","Have you tried patience?","ERROR 404: Server's patience not found."];
+ let level=Math.min(misses,4);$("serverFace").textContent=faces[level];$("serverTitle").textContent="VTU SERVER: "+titles[level];$("serverLine").textContent=lines[level];
+}
+function beginLoading(){
+ running=false;cancelAnimationFrame(frameId);clearInterval(zoneTimer);$("game").classList.add("hidden");$("loading").classList.remove("hidden");
+ let steps=[{n:18,t:"Connecting to the legendary server…",j:"Good start. Don't get excited."},{n:57,t:"Searching student records…",j:"Found your name. Lost it again."},{n:99,t:"Almost there…",j:"99%… 99%… 99%…"},{n:1,t:"Oops. Recalculating…",j:"The server sneezed. Back to 1%. 🤧"},{n:100,t:"Result successfully fetched!",j:"We did it! The server deserves a vacation."}];
+ let i=0;function next(){let s=steps[i];$("loadingNumber").textContent=s.n+"%";$("loadingProgress").style.width=s.n+"%";$("loadingMessage").textContent=s.t;$("loadingJoke").textContent=s.j;i++;if(i<steps.length)setTimeout(next,i===3?1500:1000);else setTimeout(showResult,1300)}next();
+}
+function showResult(){
+ $("loading").classList.add("hidden");$("result").classList.remove("hidden");
+ setTimeout(()=>{$("reveal").textContent="FAAAH! JUST KIDDING 😂 That 9.57 was generated by our comedy server. Your actual result is still waiting on the official VTU portal. You survived the refresh challenge!";$("finalFace").textContent="🤡";$("finalServer").textContent="SERVER: I said result found, not YOUR result. Bye!";},2400)
+}
+</script>
+</body>
+</html>
